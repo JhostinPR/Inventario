@@ -390,7 +390,7 @@ function actualizarDashboard() {
 
 // ===============================
 
-buscar.addEventListener("keyup", function () {
+buscar.addEventListener("input", function () {
     const texto = this.value.toLowerCase().trim();
     const tarjetas = document.querySelectorAll(".producto");
 

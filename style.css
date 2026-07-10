@@ -644,7 +644,53 @@ RESPONSIVE
     }
 
     .productos{
-        grid-template-columns:1fr;
+        grid-template-columns:repeat(2,1fr);
+        gap:14px;
+    }
+
+    .producto{
+        border-left-width:4px;
+    }
+
+    .producto img{
+        height:110px;
+    }
+
+    .estado{
+        top:8px;
+        right:8px;
+        padding:3px 9px;
+        font-size:10px;
+    }
+
+    .info{
+        padding:12px 14px;
+    }
+
+    .info h3{
+        font-size:14px;
+        margin-bottom:4px;
+    }
+
+    .info p{
+        font-size:12px;
+        margin:3px 0;
+    }
+
+    .precio-tag{
+        font-size:13px;
+    }
+
+    .botones{
+        gap:6px;
+        margin-top:10px;
+    }
+
+    .editar,
+    .eliminar{
+        padding:7px 0;
+        font-size:12px;
+        border-radius:8px;
     }
 
     .modal-contenido{
