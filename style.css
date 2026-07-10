@@ -611,6 +611,20 @@ RESPONSIVE
         padding:18px;
     }
 
+    header{
+        width:100%;
+    }
+
+    .menu-acciones{
+        align-self:flex-end;
+    }
+
+    .dropdown-menu{
+        left:auto;
+        right:0;
+        max-width:calc(100vw - 36px);
+    }
+
     .titulo h1{
         font-size:24px;
     }
