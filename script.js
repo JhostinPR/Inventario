@@ -200,7 +200,7 @@ camposFormulario.forEach(function (campo) {
     campo.addEventListener("focus", function () {
         setTimeout(() => {
             campo.scrollIntoView({ behavior: "smooth", block: "center" });
-        }, 300);
+        }, 100);
     });
 });
 
