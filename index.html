@@ -56,6 +56,23 @@
                 <input type="text" id="buscar" placeholder="Buscar producto...">
             </div>
 
+            <div class="menu-acciones">
+                <button id="btnMenu" class="btn-menu" title="Menú">
+                    <i class="fa-solid fa-ellipsis-vertical"></i>
+                </button>
+
+                <div class="dropdown-menu" id="dropdownMenu">
+                    <button id="btnAgregar" class="opcion-menu">
+                        <i class="fa-solid fa-plus"></i>
+                        Agregar producto
+                    </button>
+                    <button id="btnModoEdicion" class="opcion-menu">
+                        <i class="fa-solid fa-pen"></i>
+                        <span id="textoModoEdicion">Activar edición</span>
+                    </button>
+                </div>
+            </div>
+
         </header>
 
         <!--========== TARJETAS ==========-->
@@ -66,7 +83,7 @@
                 <i class="fa-solid fa-box"></i>
                 <div>
                     <h2 id="totalProductos">0</h2>
-                    <p>Productos disponibles</p>
+                    <p>Modelos disponibles</p>
                 </div>
             </div>
 
@@ -78,23 +95,6 @@
                 </div>
             </div>
 
-            <div class="card rojo">
-                <i class="fa-solid fa-triangle-exclamation"></i>
-                <div>
-                    <h2 id="stockBajo">0</h2>
-                    <p>Con poco stock</p>
-                </div>
-            </div>
-
-        </section>
-
-        <!--========== BOTON ==========-->
-
-        <section class="acciones">
-            <button id="btnAgregar">
-                <i class="fa-solid fa-plus"></i>
-                Agregar Producto
-            </button>
         </section>
 
         <!--========== PRODUCTOS ==========-->
@@ -141,12 +141,6 @@
         </div>
 
     </div>
-
-    <!--========== BOTON FLOTANTE ==========-->
-
-    <button class="fab" id="fab" title="Agregar producto">
-        <i class="fa-solid fa-plus"></i>
-    </button>
 
     <script type="module" src="script.js"></script>
 

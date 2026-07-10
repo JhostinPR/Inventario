@@ -162,12 +162,95 @@ header{
 }
 
 /*=====================
+MENU SUPERIOR
+=====================*/
+
+.menu-acciones{
+    position:relative;
+}
+
+.btn-menu{
+    width:46px;
+    height:46px;
+    border:1px solid var(--border);
+    background:var(--card-bg);
+    color:var(--text);
+    border-radius:12px;
+    font-size:18px;
+    cursor:pointer;
+    transition:.2s;
+}
+
+.btn-menu:hover,
+.btn-menu.activo{
+    background:var(--primary);
+    color:#fff;
+    border-color:var(--primary);
+}
+
+.dropdown-menu{
+    position:absolute;
+    right:0;
+    top:56px;
+    background:var(--card-bg);
+    border:1px solid var(--border);
+    border-radius:12px;
+    box-shadow:0 12px 30px rgba(0,0,0,.12);
+    padding:8px;
+    width:220px;
+    display:none;
+    flex-direction:column;
+    gap:4px;
+    z-index:500;
+}
+
+.dropdown-menu.abierto{
+    display:flex;
+}
+
+.opcion-menu{
+    display:flex;
+    align-items:center;
+    gap:12px;
+    width:100%;
+    padding:12px 14px;
+    border:none;
+    background:transparent;
+    border-radius:8px;
+    font-size:14px;
+    font-weight:600;
+    font-family:'Sora',sans-serif;
+    color:var(--text);
+    cursor:pointer;
+    text-align:left;
+    transition:.15s;
+}
+
+.opcion-menu:hover{
+    background:var(--bg);
+}
+
+.opcion-menu i{
+    width:18px;
+    text-align:center;
+    color:var(--primary);
+}
+
+#btnModoEdicion.activo{
+    background:rgba(13,148,136,.12);
+}
+
+#btnModoEdicion.activo i{
+    color:var(--primary-dark);
+}
+
+/*=====================
 CARDS
 =====================*/
 
 .cards{
     display:grid;
-    grid-template-columns:repeat(3,1fr);
+    grid-template-columns:repeat(2,1fr);
     gap:22px;
     margin-bottom:30px;
 }
@@ -211,34 +294,6 @@ CARDS
     color:var(--text-muted);
     font-size:14px;
     margin-top:2px;
-}
-
-/*=====================
-BOTON
-=====================*/
-
-.acciones{
-    margin-bottom:28px;
-}
-
-#btnAgregar{
-    background:var(--primary);
-    color:white;
-    border:none;
-    padding:14px 24px;
-    border-radius:12px;
-    cursor:pointer;
-    font-size:15px;
-    font-weight:600;
-    display:inline-flex;
-    align-items:center;
-    gap:10px;
-    transition:.25s;
-}
-
-#btnAgregar:hover{
-    background:var(--primary-dark);
-    transform:translateY(-2px);
 }
 
 /*=====================
@@ -334,9 +389,13 @@ PRODUCTOS
 }
 
 .botones{
-    display:flex;
+    display:none;
     gap:10px;
     margin-top:16px;
+}
+
+body.modo-edicion .botones{
+    display:flex;
 }
 
 .editar,
@@ -493,32 +552,6 @@ MODAL
 }
 
 /*=====================
-BOTON FLOTANTE
-=====================*/
-
-.fab{
-    position:fixed;
-    right:28px;
-    bottom:28px;
-    width:62px;
-    height:62px;
-    border:none;
-    border-radius:50%;
-    background:var(--primary);
-    color:white;
-    font-size:24px;
-    cursor:pointer;
-    box-shadow:0 10px 25px rgba(13,148,136,.4);
-    transition:.25s;
-    display:none;
-}
-
-.fab:hover{
-    background:var(--primary-dark);
-    transform:scale(1.08);
-}
-
-/*=====================
 RESPONSIVE
 =====================*/
 
@@ -561,15 +594,9 @@ RESPONSIVE
         padding:24px;
     }
 
-    .fab{
-        display:flex;
-        align-items:center;
-        justify-content:center;
-    }
-
-    #btnAgregar{
-        width:100%;
-        justify-content:center;
+    .dropdown-menu{
+        right:0;
+        left:auto;
     }
 }
 

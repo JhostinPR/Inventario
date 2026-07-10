@@ -34,9 +34,13 @@ const SIN_IMAGEN =
 
 const modal = document.getElementById("modal");
 const btnAgregar = document.getElementById("btnAgregar");
-const fab = document.getElementById("fab");
 const cerrar = document.querySelector(".cerrar");
 const tituloModal = document.getElementById("tituloModal");
+
+const btnMenu = document.getElementById("btnMenu");
+const dropdownMenu = document.getElementById("dropdownMenu");
+const btnModoEdicion = document.getElementById("btnModoEdicion");
+const textoModoEdicion = document.getElementById("textoModoEdicion");
 
 const formulario = document.getElementById("formProducto");
 
@@ -53,7 +57,6 @@ const buscar = document.getElementById("buscar");
 
 const totalProductos = document.getElementById("totalProductos");
 const valorInventario = document.getElementById("valorInventario");
-const stockBajo = document.getElementById("stockBajo");
 
 // ===============================
 
@@ -63,16 +66,57 @@ let productos = [];
 // Guarda el id del documento que se está editando (null = producto nuevo)
 let idEditar = null;
 
+// Evita que al picar varias veces "Guardar" se creen productos repetidos
+let guardando = false;
+const btnGuardar = formulario.querySelector('button[type="submit"]');
+
 // ===============================
 
-btnAgregar.onclick = abrirModal;
-fab.onclick = abrirModal;
+btnAgregar.onclick = function () {
+    cerrarMenu();
+    abrirModal();
+};
+
 cerrar.onclick = cerrarModal;
 
 window.onclick = function (e) {
     if (e.target === modal) {
         cerrarModal();
     }
+
+    // Si el clic fue fuera del menú, lo cerramos
+    if (!menuAcciones.contains(e.target)) {
+        cerrarMenu();
+    }
+};
+
+// ===============================
+// MENU SUPERIOR (agregar producto / modo edición)
+// ===============================
+
+const menuAcciones = document.querySelector(".menu-acciones");
+
+btnMenu.onclick = function (e) {
+    e.stopPropagation();
+    dropdownMenu.classList.toggle("abierto");
+    btnMenu.classList.toggle("activo");
+};
+
+function cerrarMenu() {
+    dropdownMenu.classList.remove("abierto");
+    btnMenu.classList.remove("activo");
+}
+
+// El "modo edición" muestra/oculta los botones de Editar y Eliminar
+// en las tarjetas. Al entrar a la página, esos botones están ocultos
+// para que solo se vea el catálogo.
+btnModoEdicion.onclick = function () {
+    const activo = document.body.classList.toggle("modo-edicion");
+
+    btnModoEdicion.classList.toggle("activo", activo);
+    textoModoEdicion.textContent = activo ? "Desactivar edición" : "Activar edición";
+
+    cerrarMenu();
 };
 
 // ===============================
@@ -153,6 +197,11 @@ formulario.addEventListener("submit", guardarProducto);
 async function guardarProducto(e) {
     e.preventDefault();
 
+    // Si ya se está guardando, ignoramos clics extra
+    if (guardando) {
+        return;
+    }
+
     if (nombre.value.trim() === "") {
         alert("Escribe un nombre.");
         return;
@@ -183,6 +232,10 @@ async function guardarProducto(e) {
         fecha: new Date().toLocaleDateString()
     };
 
+    guardando = true;
+    btnGuardar.disabled = true;
+    btnGuardar.textContent = "Guardando...";
+
     try {
         if (idEditar === null) {
             producto.creado = Date.now();
@@ -195,6 +248,10 @@ async function guardarProducto(e) {
     } catch (error) {
         console.error("Error al guardar en Firestore:", error);
         alert("No se pudo guardar el producto. Revisa tu conexión o las reglas de Firestore.");
+    } finally {
+        guardando = false;
+        btnGuardar.disabled = false;
+        btnGuardar.textContent = "Guardar Producto";
     }
 }
 
@@ -316,21 +373,19 @@ async function eliminarProducto(id) {
 // ===============================
 
 function actualizarDashboard() {
-    totalProductos.textContent = productos.length;
-
     let valor = 0;
-    let bajos = 0;
+    let disponibles = 0;
 
     productos.forEach((producto) => {
         valor += producto.precio * producto.cantidad;
 
-        if (producto.cantidad <= 5) {
-            bajos++;
+        if (producto.cantidad > 0) {
+            disponibles++;
         }
     });
 
+    totalProductos.textContent = disponibles;
     valorInventario.textContent = "$" + valor.toLocaleString();
-    stockBajo.textContent = bajos;
 }
 
 // ===============================
