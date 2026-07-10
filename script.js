@@ -192,18 +192,12 @@ imagen.addEventListener("change", function () {
 
 formulario.addEventListener("submit", guardarProducto);
 
-// En celular, cuando el teclado se abre tapa el campo que estás
-// llenando. Esto hace que el campo se desplace a la vista solita.
-const camposFormulario = formulario.querySelectorAll("input, textarea");
-
-camposFormulario.forEach(function (campo) {
-    campo.addEventListener("focus", function () {
-        setTimeout(() => {
-            campo.scrollIntoView({ behavior: "smooth", block: "center" });
-        }, 300);
-    });
-});
-
+// ===============================
+// Nota: antes había aquí un scrollIntoView() automático al enfocar
+// cada campo del formulario, pensado para que el teclado del celular
+// no lo tapara. Se quitó porque hacía que la pantalla "brincara" sola
+// mientras escribías. El modal ya tiene overflow-y:auto, así que el
+// navegador se encarga solo de mostrar el campo activo.
 // ===============================
 
 async function guardarProducto(e) {
