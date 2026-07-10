@@ -192,6 +192,18 @@ imagen.addEventListener("change", function () {
 
 formulario.addEventListener("submit", guardarProducto);
 
+// En celular, cuando el teclado se abre tapa el campo que estás
+// llenando. Esto hace que el campo se desplace a la vista solita.
+const camposFormulario = formulario.querySelectorAll("input, textarea");
+
+camposFormulario.forEach(function (campo) {
+    campo.addEventListener("focus", function () {
+        setTimeout(() => {
+            campo.scrollIntoView({ behavior: "smooth", block: "center" });
+        }, 300);
+    });
+});
+
 // ===============================
 
 async function guardarProducto(e) {
