@@ -509,7 +509,7 @@ MODAL
     border:1px solid var(--border);
     border-radius:10px;
     outline:none;
-    font-size:16px;
+    font-size:14px;
     background:#FBFBF9;
 }
 
@@ -644,74 +644,53 @@ RESPONSIVE
     }
 
     .productos{
-        grid-template-columns:repeat(4,1fr);
-        gap:10px;
+        grid-template-columns:repeat(2,1fr);
+        gap:14px;
     }
 
     .producto{
-        border:1px solid var(--border);
-        border-left:1px solid var(--border);
-        border-radius:12px;
-        text-align:center;
-    }
-
-    .producto.bajo{
-        border-color:var(--amber);
-    }
-
-    .producto.agotado{
-        border-color:var(--danger);
+        border-left-width:4px;
     }
 
     .producto img{
-        width:100%;
-        height:auto;
-        aspect-ratio:1/1;
-        object-fit:cover;
-        border-radius:11px 11px 0 0;
+        height:110px;
     }
 
     .estado{
-        top:4px;
-        right:4px;
-        padding:2px 6px;
-        font-size:8px;
-        border-radius:10px;
+        top:8px;
+        right:8px;
+        padding:3px 9px;
+        font-size:10px;
     }
 
     .info{
-        padding:6px 4px 8px;
+        padding:12px 14px;
     }
 
     .info h3{
-        font-size:10.5px;
-        margin-bottom:2px;
-        white-space:nowrap;
-        overflow:hidden;
-        text-overflow:ellipsis;
+        font-size:14px;
+        margin-bottom:4px;
     }
 
     .info p{
-        display:none;
+        font-size:12px;
+        margin:3px 0;
     }
 
-    .info p.precio-tag{
-        display:block;
-        font-size:10px;
-        margin:0;
+    .precio-tag{
+        font-size:13px;
     }
 
     .botones{
-        flex-direction:column;
-        gap:4px;
-        margin-top:6px;
+        gap:6px;
+        margin-top:10px;
     }
 
     .editar,
     .eliminar{
-        padding:5px 0;
-        font-size:9px;
-        border-radius:6px;
+        padding:7px 0;
+        font-size:12px;
+        border-radius:8px;
     }
 
     .modal-contenido{
