@@ -992,6 +992,49 @@ body.vista-ventas #vistaVentas{
    HISTORIAL DE VENTAS
 ============================================================ */
 
+/*=====================
+ESTADÍSTICAS DEL MES (vista Ventas)
+=====================*/
+
+.stats-ventas{
+    display:grid;
+    grid-template-columns:repeat(2,1fr);
+    gap:22px;
+    margin-bottom:26px;
+}
+
+.stat-venta{
+    background:var(--card-bg);
+    border-radius:var(--radius);
+    padding:20px 22px;
+    display:flex;
+    align-items:center;
+    gap:16px;
+    border:1px solid var(--border);
+    border-left:6px solid var(--primary);
+}
+
+.stat-venta i{
+    font-size:22px;
+    color:#fff;
+    background:var(--primary);
+    padding:14px;
+    border-radius:12px;
+}
+
+.stat-venta h3{
+    font-size:22px;
+    font-family:'IBM Plex Mono',monospace;
+    font-weight:600;
+    color:var(--text);
+}
+
+.stat-venta p{
+    color:var(--text-muted);
+    font-size:13px;
+    margin-top:2px;
+}
+
 .ventas{
     display:flex;
     flex-direction:column;
@@ -1003,10 +1046,31 @@ body.vista-ventas #vistaVentas{
     border:1px solid var(--border);
     border-left:6px solid var(--primary);
     border-radius:var(--radius);
-    padding:16px 18px;
+    padding:16px 56px 16px 18px;
     display:flex;
     flex-direction:column;
     gap:10px;
+    position:relative;
+}
+
+.eliminar-venta{
+    position:absolute;
+    top:14px;
+    right:14px;
+    width:34px;
+    height:34px;
+    border:none;
+    border-radius:9px;
+    background:rgba(228,87,46,.1);
+    color:var(--danger);
+    cursor:pointer;
+    font-size:14px;
+    transition:.2s;
+}
+
+.eliminar-venta:hover{
+    background:var(--danger);
+    color:#fff;
 }
 
 .venta-info h3{
@@ -1065,7 +1129,7 @@ body.vista-ventas #vistaVentas{
     }
 
     .venta-item{
-        padding:14px;
+        padding:14px 48px 14px 14px;
     }
 
     .venta-meta{
@@ -1075,6 +1139,32 @@ body.vista-ventas #vistaVentas{
 
     .venta-estado{
         margin-left:0;
+    }
+
+    .eliminar-venta{
+        top:10px;
+        right:10px;
+        width:30px;
+        height:30px;
+        font-size:12px;
+    }
+
+    .stats-ventas{
+        grid-template-columns:1fr;
+        gap:14px;
+    }
+
+    .stat-venta{
+        padding:14px 16px;
+    }
+
+    .stat-venta i{
+        font-size:18px;
+        padding:11px;
+    }
+
+    .stat-venta h3{
+        font-size:18px;
     }
 }
 

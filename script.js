@@ -11,7 +11,8 @@ import {
     doc,
     onSnapshot,
     query,
-    orderBy
+    orderBy,
+    writeBatch
 } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
 // Colección de Firestore donde viven los productos
@@ -64,6 +65,9 @@ const valorInventario = document.getElementById("valorInventario");
 // --- Nuevos elementos: vista de catálogo, ventas y Modo Inventario ---
 const contenedorCatalogo = document.getElementById("contenedorCatalogo");
 const contenedorVentas = document.getElementById("contenedorVentas");
+
+const totalVentasMes = document.getElementById("totalVentasMes");
+const montoVentasMes = document.getElementById("montoVentasMes");
 
 const btnModoInventario = document.getElementById("btnModoInventario");
 const textoModoInventario = document.getElementById("textoModoInventario");
@@ -636,6 +640,11 @@ async function registrarVenta(id) {
         return;
     }
 
+    if (producto.cantidad <= 0) {
+        mostrarToast("Ya no queda stock de este producto.", "advertencia");
+        return;
+    }
+
     const confirmar = await mostrarConfirmacion({
         titulo: "Registrar venta",
         mensaje: `¿Registrar la venta de "${producto.nombre}" por $${producto.precio.toLocaleString()}?`,
@@ -649,10 +658,15 @@ async function registrarVenta(id) {
 
     const ahora = new Date();
 
+    // Se genera la referencia de la venta antes de guardar, para poder
+    // meterla en el mismo "batch" que el descuento de stock.
+    const nuevaVentaRef = doc(ventasRef);
+
     const venta = {
         productoId: producto.id,
         nombre: producto.nombre,
         precio: producto.precio,
+        cantidad: 1,
         fecha: ahora.toLocaleDateString(),
         hora: ahora.toLocaleTimeString(),
         estado: "Vendido",
@@ -662,8 +676,17 @@ async function registrarVenta(id) {
     vendiendoIds.add(id);
 
     try {
-        await addDoc(ventasRef, venta);
-        mostrarToast(`Venta de "${producto.nombre}" registrada.`, "exito");
+        // Un solo "batch" para registrar la venta y descontar el stock:
+        // o se hacen las dos cosas, o no se hace ninguna.
+        const batch = writeBatch(db);
+        batch.set(nuevaVentaRef, venta);
+        batch.update(doc(db, "productos", producto.id), {
+            cantidad: producto.cantidad - 1
+        });
+
+        await batch.commit();
+
+        mostrarToast(`Venta de "${producto.nombre}" registrada y descontada del stock.`, "exito");
     } catch (error) {
         console.error("Error al registrar la venta:", error);
         mostrarToast("No se pudo registrar la venta. Revisa tu conexión o las reglas de Firestore.", "error");
@@ -680,6 +703,9 @@ async function registrarVenta(id) {
 // ===============================
 
 let ventas = [];
+
+// Evita doble clic mientras se está eliminando esta misma venta
+let eliminandoVentaIds = new Set();
 
 function mostrarVentas() {
     contenedorVentas.innerHTML = "";
@@ -699,6 +725,9 @@ function mostrarVentas() {
         fila.className = "venta-item";
 
         fila.innerHTML = `
+        <button class="eliminar-venta" title="Eliminar venta">
+            <i class="fa-solid fa-trash"></i>
+        </button>
         <div class="venta-info">
             <h3>${venta.nombre}</h3>
             <p class="precio-tag">$${Number(venta.precio).toLocaleString()}</p>
@@ -710,8 +739,94 @@ function mostrarVentas() {
         </div>
         `;
 
+        fila.querySelector(".eliminar-venta").onclick = function () {
+            eliminarVenta(venta.id);
+        };
+
         contenedorVentas.appendChild(fila);
     });
+}
+
+// ===============================
+// ELIMINAR VENTA
+// ===============================
+// Borra el registro de la venta y, si el producto todavía existe,
+// le regresa la cantidad vendida al stock (batch atómico, igual que
+// al registrar la venta).
+// ===============================
+
+async function eliminarVenta(id) {
+    const venta = ventas.find((v) => v.id === id);
+    if (!venta) return;
+
+    if (eliminandoVentaIds.has(id)) {
+        return;
+    }
+
+    const confirmar = await mostrarConfirmacion({
+        titulo: "Eliminar venta",
+        mensaje: `¿Eliminar la venta de "${venta.nombre}"? Si el producto todavía existe, la cantidad regresará al stock.`,
+        tipo: "danger",
+        textoAceptar: "Sí, eliminar"
+    });
+
+    if (!confirmar) {
+        return;
+    }
+
+    eliminandoVentaIds.add(id);
+
+    const producto = productos.find((p) => p.id === venta.productoId);
+
+    try {
+        const batch = writeBatch(db);
+        batch.delete(doc(db, "ventas", id));
+
+        if (producto) {
+            batch.update(doc(db, "productos", producto.id), {
+                cantidad: producto.cantidad + (venta.cantidad || 1)
+            });
+        }
+
+        await batch.commit();
+
+        mostrarToast(
+            producto
+                ? "Venta eliminada. El producto regresó al stock."
+                : "Venta eliminada. El producto ya no existe, así que no se ajustó ningún stock.",
+            "exito"
+        );
+    } catch (error) {
+        console.error("Error al eliminar la venta:", error);
+        mostrarToast("No se pudo eliminar la venta. Revisa tu conexión o las reglas de Firestore.", "error");
+    } finally {
+        eliminandoVentaIds.delete(id);
+    }
+}
+
+// ===============================
+// ESTADÍSTICAS DEL MES
+// ===============================
+
+function actualizarStatsVentas() {
+    const ahora = new Date();
+    const mesActual = ahora.getMonth();
+    const anioActual = ahora.getFullYear();
+
+    let cantidadMes = 0;
+    let montoMes = 0;
+
+    ventas.forEach((venta) => {
+        const fechaVenta = new Date(venta.creado);
+
+        if (fechaVenta.getMonth() === mesActual && fechaVenta.getFullYear() === anioActual) {
+            cantidadMes += venta.cantidad || 1;
+            montoMes += Number(venta.precio) * (venta.cantidad || 1);
+        }
+    });
+
+    if (totalVentasMes) totalVentasMes.textContent = cantidadMes;
+    if (montoVentasMes) montoVentasMes.textContent = "$" + montoMes.toLocaleString();
 }
 
 const qVentas = query(ventasRef, orderBy("creado", "desc"));
@@ -721,6 +836,7 @@ onSnapshot(
     (snapshot) => {
         ventas = snapshot.docs.map((d) => ({ id: d.id, ...d.data() }));
         mostrarVentas();
+        actualizarStatsVentas();
     },
     (error) => {
         console.error("Error al leer el historial de ventas:", error);
