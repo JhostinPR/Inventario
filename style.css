@@ -236,11 +236,11 @@ MENU SUPERIOR
     color:var(--primary);
 }
 
-#btnInventario.activo{
+#btnModoEdicion.activo{
     background:rgba(13,148,136,.12);
 }
 
-#btnInventario.activo i{
+#btnModoEdicion.activo i{
     color:var(--primary-dark);
 }
 
@@ -249,14 +249,10 @@ CARDS
 =====================*/
 
 .cards{
-    display:none;
+    display:grid;
     grid-template-columns:repeat(2,1fr);
     gap:22px;
     margin-bottom:30px;
-}
-
-body.modo-inventario .cards{
-    display:grid;
 }
 
 .card{
@@ -398,42 +394,8 @@ PRODUCTOS
     margin-top:16px;
 }
 
-body.modo-inventario .botones{
+body.modo-edicion .botones{
     display:flex;
-}
-
-.vendida{
-    display:none;
-    width:100%;
-    align-items:center;
-    justify-content:center;
-    gap:8px;
-    border:none;
-    color:white;
-    padding:10px 0;
-    margin-top:14px;
-    border-radius:10px;
-    cursor:pointer;
-    font-size:14px;
-    font-weight:600;
-    font-family:'Sora',sans-serif;
-    background:var(--amber);
-    transition:.2s;
-}
-
-body.modo-inventario .vendida{
-    display:flex;
-}
-
-.vendida:hover{
-    background:#D98A08;
-}
-
-.vendida.deshabilitado,
-.vendida:disabled{
-    background:var(--border);
-    color:var(--text-muted);
-    cursor:not-allowed;
 }
 
 .editar,

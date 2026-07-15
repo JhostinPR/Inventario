@@ -39,8 +39,8 @@ const tituloModal = document.getElementById("tituloModal");
 
 const btnMenu = document.getElementById("btnMenu");
 const dropdownMenu = document.getElementById("dropdownMenu");
-const btnInventario = document.getElementById("btnInventario");
-const textoInventario = document.getElementById("textoInventario");
+const btnModoEdicion = document.getElementById("btnModoEdicion");
+const textoModoEdicion = document.getElementById("textoModoEdicion");
 
 const formulario = document.getElementById("formProducto");
 
@@ -107,19 +107,15 @@ function cerrarMenu() {
     btnMenu.classList.remove("activo");
 }
 
-// El "modo inventario" es la vista de administrador: muestra las
-// tarjetas de totales de arriba, la cantidad disponible de cada
-// producto, el botón para marcar una venta y (junto con eso) los
-// botones de Editar y Eliminar. Sin este modo activado, la página
-// se ve como un catálogo simple (como la vería un cliente): solo
-// imagen, nombre y precio.
-btnInventario.onclick = function () {
-    const activo = document.body.classList.toggle("modo-inventario");
+// El "modo edición" muestra/oculta los botones de Editar y Eliminar
+// en las tarjetas. Al entrar a la página, esos botones están ocultos
+// para que solo se vea el catálogo.
+btnModoEdicion.onclick = function () {
+    const activo = document.body.classList.toggle("modo-edicion");
 
-    btnInventario.classList.toggle("activo", activo);
-    textoInventario.textContent = activo ? "Salir de inventario" : "Inventario";
+    btnModoEdicion.classList.toggle("activo", activo);
+    textoModoEdicion.textContent = activo ? "Desactivar edición" : "Activar edición";
 
-    mostrarProductos();
     cerrarMenu();
 };
 
@@ -294,8 +290,6 @@ function mostrarProductos() {
         return;
     }
 
-    const inventario = document.body.classList.contains("modo-inventario");
-
     productos.forEach((producto) => {
         const tarjeta = document.createElement("div");
         const estado = estadoStock(producto.cantidad);
@@ -303,28 +297,6 @@ function mostrarProductos() {
         tarjeta.className = "producto" + (estado !== "ok" ? " " + estado : "");
 
         const foto = producto.imagen !== "" ? producto.imagen : SIN_IMAGEN;
-
-        if (!inventario) {
-            // Vista simple (catálogo, como lo vería un cliente):
-            // solo imagen, nombre y precio.
-            tarjeta.innerHTML = `
-            <div class="foto">
-                <img src="${foto}">
-            </div>
-            <div class="info">
-                <h3>${producto.nombre}</h3>
-                <p class="precio-tag">$${producto.precio.toLocaleString()}</p>
-            </div>
-            `;
-
-            contenedor.appendChild(tarjeta);
-            return;
-        }
-
-        // Vista de inventario (administrador): cantidad disponible,
-        // última venta registrada y controles de edición/venta.
-        // La descripción no se muestra aquí.
-        const sinStock = producto.cantidad <= 0;
 
         tarjeta.innerHTML = `
         <div class="foto">
@@ -334,13 +306,8 @@ function mostrarProductos() {
         <div class="info">
             <h3>${producto.nombre}</h3>
             <p class="precio-tag">$${producto.precio.toLocaleString()}</p>
-            <p><b>Disponibles:</b> ${producto.cantidad}</p>
-            ${producto.vendidos ? `<p><b>Vendidos:</b> ${producto.vendidos}</p>` : ""}
-            ${producto.ultimaVenta ? `<p><b>Última venta:</b> ${producto.ultimaVenta}</p>` : ""}
-            <button class="vendida ${sinStock ? "deshabilitado" : ""}" ${sinStock ? "disabled" : ""}>
-                <i class="fa-solid fa-tag"></i>
-                ${sinStock ? "Sin stock" : "Marcar vendida"}
-            </button>
+            <p><b>Cantidad:</b> ${producto.cantidad}</p>
+            ${producto.descripcion ? `<p>${producto.descripcion}</p>` : ""}
             <div class="botones">
                 <button class="editar">Editar</button>
                 <button class="eliminar">Eliminar</button>
@@ -350,7 +317,6 @@ function mostrarProductos() {
 
         const btnEditar = tarjeta.querySelector(".editar");
         const btnEliminar = tarjeta.querySelector(".eliminar");
-        const btnVendida = tarjeta.querySelector(".vendida");
 
         btnEditar.onclick = function () {
             editarProducto(producto.id);
@@ -360,45 +326,8 @@ function mostrarProductos() {
             eliminarProducto(producto.id);
         };
 
-        btnVendida.onclick = function () {
-            marcarVendida(producto);
-        };
-
         contenedor.appendChild(tarjeta);
     });
-}
-
-// ===============================
-// Marca la venta de UNA unidad del producto: resta 1 a la cantidad
-// disponible y guarda la fecha de la venta, para llevar control de
-// cuántas se han vendido y cuándo fue la última.
-// ===============================
-
-async function marcarVendida(producto) {
-    if (producto.cantidad <= 0) {
-        return;
-    }
-
-    const confirmar = confirm(`¿Registrar la venta de "${producto.nombre}"?`);
-
-    if (!confirmar) {
-        return;
-    }
-
-    const nuevaCantidad = producto.cantidad - 1;
-    const nuevosVendidos = (producto.vendidos || 0) + 1;
-    const fechaHoy = new Date().toLocaleDateString();
-
-    try {
-        await updateDoc(doc(db, "productos", producto.id), {
-            cantidad: nuevaCantidad,
-            vendidos: nuevosVendidos,
-            ultimaVenta: fechaHoy
-        });
-    } catch (error) {
-        console.error("Error al registrar la venta en Firestore:", error);
-        alert("No se pudo registrar la venta. Revisa tu conexión.");
-    }
 }
 
 // ===============================
@@ -516,4 +445,4 @@ onSnapshot(
         </div>
         `;
     }
-);
+);  
