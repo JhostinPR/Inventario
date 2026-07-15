@@ -76,6 +76,9 @@ const navInicio = document.getElementById("navInicio");
 const navProductos = document.getElementById("navProductos");
 const navVentas = document.getElementById("navVentas");
 
+// Botones del menú inferior (solo visible en celular)
+const bottomNavItems = document.querySelectorAll(".bottom-nav-item");
+
 // ===============================
 // TOASTS (reemplazan a alert())
 // ===============================
@@ -873,8 +876,18 @@ function cambiarVista(vista) {
     if (vista === "inventario" && navProductos) navProductos.classList.add("active");
     if (vista === "ventas" && navVentas) navVentas.classList.add("active");
 
+    bottomNavItems.forEach((item) => {
+        item.classList.toggle("active", item.dataset.vista === vista);
+    });
+
     cerrarMenu();
 }
+
+bottomNavItems.forEach((item) => {
+    item.onclick = function () {
+        cambiarVista(item.dataset.vista);
+    };
+});
 
 btnModoInventario.onclick = function () {
     const yaEnInventario = document.body.classList.contains("vista-inventario");
