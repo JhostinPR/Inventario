@@ -17,6 +17,9 @@ import {
 // Colección de Firestore donde viven los productos
 const productosRef = collection(db, "productos");
 
+// Colección de Firestore donde vive el historial de ventas
+const ventasRef = collection(db, "ventas");
+
 // Placeholder propio (no depende de internet)
 const SIN_IMAGEN =
     "data:image/svg+xml;utf8," +
@@ -57,6 +60,106 @@ const buscar = document.getElementById("buscar");
 
 const totalProductos = document.getElementById("totalProductos");
 const valorInventario = document.getElementById("valorInventario");
+
+// --- Nuevos elementos: vista de catálogo, ventas y Modo Inventario ---
+const contenedorCatalogo = document.getElementById("contenedorCatalogo");
+const contenedorVentas = document.getElementById("contenedorVentas");
+
+const btnModoInventario = document.getElementById("btnModoInventario");
+const textoModoInventario = document.getElementById("textoModoInventario");
+
+const navInicio = document.getElementById("navInicio");
+const navProductos = document.getElementById("navProductos");
+const navVentas = document.getElementById("navVentas");
+
+// ===============================
+// TOASTS (reemplazan a alert())
+// ===============================
+
+const toastContainer = document.createElement("div");
+toastContainer.className = "toast-container";
+document.body.appendChild(toastContainer);
+
+const ICONOS_TOAST = {
+    exito: "fa-solid fa-circle-check",
+    error: "fa-solid fa-circle-exclamation",
+    advertencia: "fa-solid fa-triangle-exclamation"
+};
+
+function mostrarToast(mensaje, tipo = "error", duracion = 4500) {
+    const toast = document.createElement("div");
+    toast.className = `toast ${tipo}`;
+
+    toast.innerHTML = `
+    <i class="${ICONOS_TOAST[tipo] || ICONOS_TOAST.error}"></i>
+    <div class="toast-texto">${mensaje}</div>
+    <span class="toast-cerrar">&times;</span>
+    `;
+
+    function quitar() {
+        toast.classList.add("saliendo");
+        setTimeout(() => toast.remove(), 200);
+    }
+
+    toast.querySelector(".toast-cerrar").onclick = quitar;
+    setTimeout(quitar, duracion);
+
+    toastContainer.appendChild(toast);
+}
+
+// ===============================
+// CONFIRMACIÓN (reemplaza a confirm())
+// ===============================
+// Devuelve una Promise<boolean>: true si el usuario acepta.
+// tipo "danger" (rojo, para eliminar) o "primary" (verde, para vender).
+// ===============================
+
+function mostrarConfirmacion({
+    titulo = "¿Estás seguro?",
+    mensaje = "",
+    tipo = "danger",
+    textoAceptar = "Aceptar",
+    textoCancelar = "Cancelar"
+}) {
+    return new Promise((resolve) => {
+        const overlay = document.createElement("div");
+        overlay.className = `modal confirmacion ${tipo === "primary" ? "tipo-primary" : ""}`;
+        overlay.style.display = "flex";
+
+        overlay.innerHTML = `
+        <div class="modal-contenido">
+            <div class="confirmacion-icono">
+                <i class="fa-solid ${tipo === "primary" ? "fa-cash-register" : "fa-triangle-exclamation"}"></i>
+            </div>
+            <h2>${titulo}</h2>
+            <p>${mensaje}</p>
+            <div class="confirmacion-botones">
+                <button type="button" class="confirmacion-cancelar">${textoCancelar}</button>
+                <button type="button" class="confirmacion-aceptar">${textoAceptar}</button>
+            </div>
+        </div>
+        `;
+
+        function cerrar(resultado) {
+            document.removeEventListener("keydown", porEscape);
+            overlay.remove();
+            resolve(resultado);
+        }
+
+        function porEscape(e) {
+            if (e.key === "Escape") cerrar(false);
+        }
+
+        overlay.querySelector(".confirmacion-cancelar").onclick = () => cerrar(false);
+        overlay.querySelector(".confirmacion-aceptar").onclick = () => cerrar(true);
+        overlay.onclick = (e) => {
+            if (e.target === overlay) cerrar(false);
+        };
+
+        document.addEventListener("keydown", porEscape);
+        document.body.appendChild(overlay);
+    });
+}
 
 // ===============================
 
@@ -209,17 +312,17 @@ async function guardarProducto(e) {
     }
 
     if (nombre.value.trim() === "") {
-        alert("Escribe un nombre.");
+        mostrarToast("Escribe un nombre.", "advertencia");
         return;
     }
 
     if (precio.value === "") {
-        alert("Escribe un precio.");
+        mostrarToast("Escribe un precio.", "advertencia");
         return;
     }
 
     if (cantidad.value === "") {
-        alert("Escribe una cantidad.");
+        mostrarToast("Escribe una cantidad.", "advertencia");
         return;
     }
 
@@ -253,7 +356,7 @@ async function guardarProducto(e) {
         cerrarModal();
     } catch (error) {
         console.error("Error al guardar en Firestore:", error);
-        alert("No se pudo guardar el producto. Revisa tu conexión o las reglas de Firestore.");
+        mostrarToast("No se pudo guardar el producto. Revisa tu conexión o las reglas de Firestore.", "error");
     } finally {
         guardando = false;
         btnGuardar.disabled = false;
@@ -360,9 +463,12 @@ async function eliminarProducto(id) {
     const producto = productos.find((p) => p.id === id);
     if (!producto) return;
 
-    const confirmar = confirm(
-        `¿Eliminar "${producto.nombre}"? Esta acción no se puede deshacer.`
-    );
+    const confirmar = await mostrarConfirmacion({
+        titulo: "Eliminar producto",
+        mensaje: `¿Eliminar "${producto.nombre}"? Esta acción no se puede deshacer.`,
+        tipo: "danger",
+        textoAceptar: "Sí, eliminar"
+    });
 
     if (!confirmar) {
         return;
@@ -370,9 +476,10 @@ async function eliminarProducto(id) {
 
     try {
         await deleteDoc(doc(db, "productos", id));
+        mostrarToast("Producto eliminado.", "exito");
     } catch (error) {
         console.error("Error al eliminar en Firestore:", error);
-        alert("No se pudo eliminar el producto. Revisa tu conexión.");
+        mostrarToast("No se pudo eliminar el producto. Revisa tu conexión.", "error");
     }
 }
 
@@ -435,6 +542,7 @@ onSnapshot(
         productos = snapshot.docs.map((d) => ({ id: d.id, ...d.data() }));
         mostrarProductos();
         actualizarDashboard();
+        mostrarCatalogo();
     },
     (error) => {
         console.error("Error al leer Firestore:", error);
@@ -446,3 +554,231 @@ onSnapshot(
         `;
     }
 );
+
+// ===============================
+// VISTA DE CATÁLOGO (pantalla principal)
+// ===============================
+// Esta es la vista con la que arranca la página: solo se ve el
+// cuadro de "Modelos disponibles" y las motos con foto, nombre,
+// precio y descripción (sin la cantidad exacta en stock), más un
+// botón para registrar la venta. Reutiliza estadoStock/etiquetaStock
+// y SIN_IMAGEN, que ya existen para la vista de inventario.
+// ===============================
+
+function mostrarCatalogo() {
+    contenedorCatalogo.innerHTML = "";
+
+    if (productos.length === 0) {
+        contenedorCatalogo.innerHTML = `
+        <div class="sinProductos">
+            <h2>No hay motos disponibles todavía</h2>
+            <p>Actívalas desde "Modo Inventario" &gt; "Agregar producto".</p>
+        </div>
+        `;
+        return;
+    }
+
+    productos.forEach((producto) => {
+        const tarjeta = document.createElement("div");
+        const estado = estadoStock(producto.cantidad);
+        const agotado = producto.cantidad <= 0;
+
+        tarjeta.className = "producto" + (estado !== "ok" ? " " + estado : "");
+
+        const foto = producto.imagen !== "" ? producto.imagen : SIN_IMAGEN;
+
+        tarjeta.innerHTML = `
+        <div class="foto">
+            <img src="${foto}">
+            <span class="estado ${estado !== "ok" ? estado : ""}">${etiquetaStock(producto.cantidad)}</span>
+        </div>
+        <div class="info">
+            <h3>${producto.nombre}</h3>
+            <p class="precio-tag">$${producto.precio.toLocaleString()}</p>
+            ${producto.descripcion ? `<p>${producto.descripcion}</p>` : ""}
+            <div class="botones-catalogo">
+                <button class="vender" ${agotado ? "disabled" : ""}>
+                    <i class="fa-solid fa-cash-register"></i>
+                    ${agotado ? "Sin stock" : "Registrar venta"}
+                </button>
+            </div>
+        </div>
+        `;
+
+        if (!agotado) {
+            const btnVender = tarjeta.querySelector(".vender");
+            btnVender.onclick = function () {
+                registrarVenta(producto.id);
+            };
+        }
+
+        contenedorCatalogo.appendChild(tarjeta);
+    });
+}
+
+// ===============================
+// REGISTRO DE VENTAS
+// ===============================
+// Al presionar "Registrar venta" se crea un documento nuevo en la
+// colección "ventas" de Firestore, con fecha, hora, nombre, precio,
+// el id del producto vendido y su estado. No modifica el stock del
+// producto: eso se deja para una siguiente etapa (filtros/estadísticas).
+// ===============================
+
+let vendiendoIds = new Set();
+
+async function registrarVenta(id) {
+    const producto = productos.find((p) => p.id === id);
+    if (!producto) return;
+
+    // Evita doble clic mientras se está guardando esta misma venta
+    if (vendiendoIds.has(id)) {
+        return;
+    }
+
+    const confirmar = await mostrarConfirmacion({
+        titulo: "Registrar venta",
+        mensaje: `¿Registrar la venta de "${producto.nombre}" por $${producto.precio.toLocaleString()}?`,
+        tipo: "primary",
+        textoAceptar: "Sí, vender"
+    });
+
+    if (!confirmar) {
+        return;
+    }
+
+    const ahora = new Date();
+
+    const venta = {
+        productoId: producto.id,
+        nombre: producto.nombre,
+        precio: producto.precio,
+        fecha: ahora.toLocaleDateString(),
+        hora: ahora.toLocaleTimeString(),
+        estado: "Vendido",
+        creado: Date.now()
+    };
+
+    vendiendoIds.add(id);
+
+    try {
+        await addDoc(ventasRef, venta);
+        mostrarToast(`Venta de "${producto.nombre}" registrada.`, "exito");
+    } catch (error) {
+        console.error("Error al registrar la venta:", error);
+        mostrarToast("No se pudo registrar la venta. Revisa tu conexión o las reglas de Firestore.", "error");
+    } finally {
+        vendiendoIds.delete(id);
+    }
+}
+
+// ===============================
+// HISTORIAL DE VENTAS
+// ===============================
+// Se suscribe a la colección "ventas" y siempre muestra primero las
+// más recientes (orderBy "creado" descendente).
+// ===============================
+
+let ventas = [];
+
+function mostrarVentas() {
+    contenedorVentas.innerHTML = "";
+
+    if (ventas.length === 0) {
+        contenedorVentas.innerHTML = `
+        <div class="sinProductos">
+            <h2>Todavía no hay ventas registradas</h2>
+            <p>Cuando registres una venta desde el catálogo, aparecerá aquí.</p>
+        </div>
+        `;
+        return;
+    }
+
+    ventas.forEach((venta) => {
+        const fila = document.createElement("div");
+        fila.className = "venta-item";
+
+        fila.innerHTML = `
+        <div class="venta-info">
+            <h3>${venta.nombre}</h3>
+            <p class="precio-tag">$${Number(venta.precio).toLocaleString()}</p>
+        </div>
+        <div class="venta-meta">
+            <span><i class="fa-solid fa-calendar"></i> ${venta.fecha}</span>
+            <span><i class="fa-solid fa-clock"></i> ${venta.hora || "-"}</span>
+            <span class="venta-estado">${venta.estado}</span>
+        </div>
+        `;
+
+        contenedorVentas.appendChild(fila);
+    });
+}
+
+const qVentas = query(ventasRef, orderBy("creado", "desc"));
+
+onSnapshot(
+    qVentas,
+    (snapshot) => {
+        ventas = snapshot.docs.map((d) => ({ id: d.id, ...d.data() }));
+        mostrarVentas();
+    },
+    (error) => {
+        console.error("Error al leer el historial de ventas:", error);
+        contenedorVentas.innerHTML = `
+        <div class="sinProductos">
+            <h2>No se pudo cargar el historial de ventas</h2>
+            <p>Revisa tu conexión a internet o las reglas de Firestore.</p>
+        </div>
+        `;
+    }
+);
+
+// ===============================
+// MODO INVENTARIO / VISTA DE CATÁLOGO / VISTA DE VENTAS
+// ===============================
+// Controla cuál de las tres vistas se muestra. El cambio real de
+// interfaz lo hace el CSS a partir de la clase puesta en <body>
+// (vista-catalogo / vista-inventario / vista-ventas).
+// ===============================
+
+function cambiarVista(vista) {
+    document.body.classList.remove("vista-catalogo", "vista-inventario", "vista-ventas");
+    document.body.classList.add("vista-" + vista);
+
+    textoModoInventario.textContent =
+        vista === "inventario" ? "Volver a catálogo" : "Modo Inventario";
+    btnModoInventario.classList.toggle("activo", vista === "inventario");
+
+    [navInicio, navProductos, navVentas].forEach((li) => {
+        if (li) li.classList.remove("active");
+    });
+
+    if (vista === "catalogo" && navInicio) navInicio.classList.add("active");
+    if (vista === "inventario" && navProductos) navProductos.classList.add("active");
+    if (vista === "ventas" && navVentas) navVentas.classList.add("active");
+
+    cerrarMenu();
+}
+
+btnModoInventario.onclick = function () {
+    const yaEnInventario = document.body.classList.contains("vista-inventario");
+    cambiarVista(yaEnInventario ? "catalogo" : "inventario");
+};
+
+if (navInicio) {
+    navInicio.onclick = function () {
+        cambiarVista("catalogo");
+    };
+}
+
+if (navProductos) {
+    navProductos.onclick = function () {
+        cambiarVista("inventario");
+    };
+}
+
+if (navVentas) {
+    navVentas.onclick = function () {
+        cambiarVista("ventas");
+    };
+}

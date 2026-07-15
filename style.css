@@ -552,6 +552,177 @@ MODAL
 }
 
 /*=====================
+TOASTS (notificaciones)
+=====================*/
+
+.toast-container{
+    position:fixed;
+    top:24px;
+    right:24px;
+    z-index:2000;
+    display:flex;
+    flex-direction:column;
+    gap:12px;
+    max-width:360px;
+    width:calc(100% - 48px);
+    pointer-events:none;
+}
+
+.toast{
+    background:var(--card-bg);
+    border-radius:12px;
+    padding:14px 16px;
+    display:flex;
+    align-items:flex-start;
+    gap:12px;
+    box-shadow:0 12px 30px rgba(0,0,0,.15);
+    border-left:5px solid var(--primary);
+    animation:toast-in .25s ease;
+    font-size:14px;
+    pointer-events:auto;
+}
+
+.toast.saliendo{
+    animation:toast-out .2s ease forwards;
+}
+
+.toast i{
+    font-size:18px;
+    margin-top:2px;
+}
+
+.toast .toast-texto{
+    flex:1;
+    color:var(--text);
+    line-height:1.4;
+}
+
+.toast .toast-cerrar{
+    cursor:pointer;
+    color:var(--text-muted);
+    font-size:16px;
+    line-height:1;
+}
+
+.toast .toast-cerrar:hover{
+    color:var(--text);
+}
+
+.toast.exito{ border-left-color:var(--primary); }
+.toast.exito i{ color:var(--primary); }
+
+.toast.error{ border-left-color:var(--danger); }
+.toast.error i{ color:var(--danger); }
+
+.toast.advertencia{ border-left-color:var(--amber); }
+.toast.advertencia i{ color:var(--amber); }
+
+@keyframes toast-in{
+    from{ transform:translateX(30px); opacity:0; }
+    to{ transform:translateX(0); opacity:1; }
+}
+
+@keyframes toast-out{
+    from{ transform:translateX(0); opacity:1; }
+    to{ transform:translateX(30px); opacity:0; }
+}
+
+@media(max-width:600px){
+    .toast-container{
+        top:auto;
+        bottom:16px;
+        right:16px;
+        left:16px;
+        width:auto;
+        max-width:none;
+    }
+}
+
+/*=====================
+CONFIRMACIÓN (reemplaza confirm())
+=====================*/
+
+.confirmacion .modal-contenido{
+    width:400px;
+    text-align:center;
+    padding:32px 28px;
+}
+
+.confirmacion .confirmacion-icono{
+    width:56px;
+    height:56px;
+    border-radius:50%;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    margin:0 auto 18px;
+    font-size:22px;
+    color:#fff;
+    background:var(--danger);
+}
+
+.confirmacion.tipo-primary .confirmacion-icono{
+    background:var(--primary);
+}
+
+.confirmacion h2{
+    font-size:19px;
+    margin-bottom:8px;
+}
+
+.confirmacion p{
+    color:var(--text-muted);
+    font-size:14px;
+    line-height:1.5;
+    margin-bottom:22px;
+}
+
+.confirmacion-botones{
+    display:flex;
+    gap:12px;
+}
+
+.confirmacion-botones button{
+    flex:1;
+    margin-top:0;
+    padding:12px;
+    border:none;
+    border-radius:12px;
+    font-size:14px;
+    font-weight:600;
+    cursor:pointer;
+    transition:.2s;
+    font-family:'Sora',sans-serif;
+}
+
+.confirmacion-cancelar{
+    background:var(--bg);
+    color:var(--text);
+    border:1px solid var(--border) !important;
+}
+
+.confirmacion-cancelar:hover{
+    background:var(--border);
+}
+
+.confirmacion-aceptar{
+    background:var(--danger);
+    color:#fff;
+}
+
+.confirmacion-aceptar:hover{
+    background:#C2481D;
+}
+
+.confirmacion.tipo-primary .confirmacion-aceptar{
+    background:var(--primary);
+}
+
+.confirmacion.tipo-primary .confirmacion-aceptar:hover{
+    background:var(--primary-dark);
+}
+
+/*=====================
 RESPONSIVE
 =====================*/
 
@@ -695,5 +866,236 @@ RESPONSIVE
 
     .modal-contenido{
         padding:22px;
+    }
+}
+
+/* ============================================================
+   VISTAS: CATÁLOGO / INVENTARIO / VENTAS
+   (mobile-first: se define primero el comportamiento base,
+   pensado para celular, y luego se ajusta en pantallas grandes)
+============================================================ */
+
+/* Por defecto ocultamos lo que no corresponde a la vista activa */
+#contenedorCatalogo,
+#vistaVentas{
+    display:none;
+}
+
+.seccion-ventas .titulo-seccion{
+    margin-bottom:16px;
+}
+
+.seccion-ventas .titulo-seccion h2{
+    font-size:19px;
+    display:flex;
+    align-items:center;
+    gap:10px;
+    color:var(--text);
+}
+
+.seccion-ventas .titulo-seccion p{
+    color:var(--text-muted);
+    font-size:13px;
+    margin-top:4px;
+}
+
+/* ---- Vista Catálogo (pantalla principal) ---- */
+
+body.vista-catalogo .card.verde{
+    display:none;
+}
+
+body.vista-catalogo #contenedorProductos{
+    display:none;
+}
+
+body.vista-catalogo #contenedorCatalogo{
+    display:grid;
+}
+
+/* ---- Vista Inventario (Modo Inventario) ---- */
+
+body.vista-inventario .card.verde{
+    display:flex;
+}
+
+body.vista-inventario #contenedorProductos{
+    display:grid;
+}
+
+body.vista-inventario #contenedorCatalogo{
+    display:none;
+}
+
+/* ---- Vista Ventas (Historial de Ventas) ---- */
+
+body.vista-ventas .cards,
+body.vista-ventas #contenedorProductos,
+body.vista-ventas #contenedorCatalogo{
+    display:none;
+}
+
+body.vista-ventas #vistaVentas{
+    display:block;
+}
+
+#btnModoInventario.activo{
+    background:rgba(13,148,136,.12);
+}
+
+#btnModoInventario.activo i{
+    color:var(--primary-dark);
+}
+
+/* ============================================================
+   BOTÓN "REGISTRAR VENTA" (vista catálogo)
+============================================================ */
+
+.botones-catalogo{
+    margin-top:16px;
+}
+
+.botones-catalogo .vender{
+    width:100%;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    gap:10px;
+    border:none;
+    background:var(--primary);
+    color:#fff;
+    padding:14px 0;
+    border-radius:12px;
+    font-family:'Sora',sans-serif;
+    font-size:15px;
+    font-weight:700;
+    cursor:pointer;
+    transition:.2s;
+    min-height:48px;
+}
+
+.botones-catalogo .vender:hover{
+    background:var(--primary-dark);
+}
+
+.botones-catalogo .vender:active{
+    transform:scale(.98);
+}
+
+.botones-catalogo .vender:disabled{
+    background:var(--border);
+    color:var(--text-muted);
+    cursor:not-allowed;
+}
+
+/* ============================================================
+   HISTORIAL DE VENTAS
+============================================================ */
+
+.ventas{
+    display:flex;
+    flex-direction:column;
+    gap:14px;
+}
+
+.venta-item{
+    background:var(--card-bg);
+    border:1px solid var(--border);
+    border-left:6px solid var(--primary);
+    border-radius:var(--radius);
+    padding:16px 18px;
+    display:flex;
+    flex-direction:column;
+    gap:10px;
+}
+
+.venta-info h3{
+    font-size:16px;
+    color:var(--text);
+    margin-bottom:4px;
+}
+
+.venta-meta{
+    display:flex;
+    flex-wrap:wrap;
+    gap:10px 16px;
+    font-size:13px;
+    color:var(--text-muted);
+}
+
+.venta-meta span{
+    display:flex;
+    align-items:center;
+    gap:6px;
+}
+
+.venta-meta i{
+    color:var(--primary);
+}
+
+.venta-estado{
+    margin-left:auto;
+    background:rgba(13,148,136,.12);
+    color:var(--primary-dark);
+    padding:4px 12px;
+    border-radius:20px;
+    font-weight:600;
+    font-size:12px;
+}
+
+/* ============================================================
+   RESPONSIVE — mobile first
+   Base (arriba) ya está pensada para celular:
+   - tarjetas de catálogo en 1 columna en pantallas muy chicas
+   - botón "Registrar venta" grande y fácil de tocar
+   - historial en tarjetas apiladas y legibles sin hacer zoom
+   Aquí solo ampliamos el layout para pantallas más grandes.
+============================================================ */
+
+@media(max-width:600px){
+
+    #contenedorCatalogo{
+        grid-template-columns:1fr;
+        gap:16px;
+    }
+
+    .botones-catalogo .vender{
+        font-size:14px;
+        padding:13px 0;
+    }
+
+    .venta-item{
+        padding:14px;
+    }
+
+    .venta-meta{
+        font-size:12px;
+        gap:8px 12px;
+    }
+
+    .venta-estado{
+        margin-left:0;
+    }
+}
+
+@media(min-width:900px){
+
+    #contenedorCatalogo{
+        grid-template-columns:repeat(auto-fill,minmax(280px,1fr));
+    }
+
+    .venta-item{
+        flex-direction:row;
+        align-items:center;
+        justify-content:space-between;
+    }
+
+    .venta-info{
+        flex:1;
+    }
+
+    .venta-meta{
+        flex:1;
+        justify-content:flex-end;
     }
 }

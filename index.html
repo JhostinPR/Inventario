@@ -14,7 +14,7 @@
     <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.1/css/all.min.css" rel="stylesheet">
 </head>
 
-<body>
+<body class="vista-catalogo">
 
     <!--========== MENU ==========-->
 
@@ -26,13 +26,17 @@
         </div>
 
         <ul>
-            <li class="active">
+            <li class="active" id="navInicio">
                 <i class="fa-solid fa-house"></i>
                 <span>Inicio</span>
             </li>
-            <li>
+            <li id="navProductos">
                 <i class="fa-solid fa-box"></i>
                 <span>Productos</span>
+            </li>
+            <li id="navVentas">
+                <i class="fa-solid fa-cash-register"></i>
+                <span>Ventas</span>
             </li>
         </ul>
 
@@ -70,6 +74,10 @@
                         <i class="fa-solid fa-pen"></i>
                         <span id="textoModoEdicion">Activar edición</span>
                     </button>
+                    <button id="btnModoInventario" class="opcion-menu">
+                        <i class="fa-solid fa-warehouse"></i>
+                        <span id="textoModoInventario">Modo Inventario</span>
+                    </button>
                 </div>
             </div>
 
@@ -100,7 +108,26 @@
         <!--========== PRODUCTOS ==========-->
 
         <section id="contenedorProductos" class="productos">
-            <!-- Aquí aparecerán las tarjetas -->
+            <!-- Aquí aparecerán las tarjetas (Modo Inventario) -->
+        </section>
+
+        <!--========== CATÁLOGO (vista principal) ==========-->
+
+        <section id="contenedorCatalogo" class="productos catalogo">
+            <!-- Aquí aparecen las motos disponibles para la venta -->
+        </section>
+
+        <!--========== HISTORIAL DE VENTAS ==========-->
+
+        <section id="vistaVentas" class="seccion-ventas">
+            <div class="titulo-seccion">
+                <h2><i class="fa-solid fa-clock-rotate-left"></i> Historial de Ventas</h2>
+                <p>Las ventas más recientes aparecen primero.</p>
+            </div>
+
+            <div id="contenedorVentas" class="ventas">
+                <!-- Aquí aparecerán las ventas registradas -->
+            </div>
         </section>
 
     </main>
