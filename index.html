@@ -117,34 +117,58 @@
             <!-- Aquí aparecen las motos disponibles para la venta -->
         </section>
 
-        <!--========== HISTORIAL DE VENTAS ==========-->
+        <!--========== VENTAS (registrar venta + historial) ==========-->
 
         <section id="vistaVentas" class="seccion-ventas">
             <div class="titulo-seccion">
-                <h2><i class="fa-solid fa-clock-rotate-left"></i> Historial de Ventas</h2>
-                <p>Las ventas más recientes aparecen primero.</p>
+                <h2><i class="fa-solid fa-cash-register"></i> Ventas</h2>
+                <p>Registra una venta o consulta el historial completo.</p>
             </div>
 
-            <div class="stats-ventas">
-                <div class="stat-venta">
-                    <i class="fa-solid fa-receipt"></i>
-                    <div>
-                        <h3 id="totalVentasMes">0</h3>
-                        <p>Ventas este mes</p>
-                    </div>
-                </div>
-                <div class="stat-venta">
-                    <i class="fa-solid fa-sack-dollar"></i>
-                    <div>
-                        <h3 id="montoVentasMes">$0</h3>
-                        <p>Monto vendido este mes</p>
-                    </div>
-                </div>
+            <div class="tabs-ventas">
+                <button type="button" class="tab-venta activo" id="tabRegistrarVenta" data-subvista="registrar">
+                    <i class="fa-solid fa-motorcycle"></i>
+                    Registrar venta
+                </button>
+                <button type="button" class="tab-venta" id="tabHistorialVentas" data-subvista="historial">
+                    <i class="fa-solid fa-clock-rotate-left"></i>
+                    Historial de ventas
+                </button>
             </div>
 
-            <div id="contenedorVentas" class="ventas">
-                <!-- Aquí aparecerán las ventas registradas -->
+            <!-- Registrar venta: motos disponibles -->
+            <div id="subVistaRegistrar" class="sub-vista-ventas">
+                <section id="contenedorVenderProductos" class="productos catalogo">
+                    <!-- Aquí aparecen las motos disponibles para vender -->
+                </section>
             </div>
+
+            <!-- Historial de ventas -->
+            <div id="subVistaHistorial" class="sub-vista-ventas oculto">
+
+                <div class="stats-ventas">
+                    <div class="stat-venta">
+                        <i class="fa-solid fa-receipt"></i>
+                        <div>
+                            <h3 id="totalVentasMes">0</h3>
+                            <p>Ventas este mes</p>
+                        </div>
+                    </div>
+                    <div class="stat-venta">
+                        <i class="fa-solid fa-sack-dollar"></i>
+                        <div>
+                            <h3 id="montoVentasMes">$0</h3>
+                            <p>Monto vendido este mes</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div id="contenedorVentas" class="ventas">
+                    <!-- Aquí aparecerán las ventas registradas -->
+                </div>
+
+            </div>
+
         </section>
 
     </main>
@@ -194,6 +218,9 @@
                 <input type="file" id="imagen" accept="image/*">
 
                 <img id="preview" src="" alt="">
+
+                <label>Enlace de la publicación en Facebook (opcional)</label>
+                <input type="url" id="facebookLink" placeholder="https://www.facebook.com/...">
 
                 <button type="submit">Guardar Producto</button>
 

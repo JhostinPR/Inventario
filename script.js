@@ -54,6 +54,7 @@ const cantidad = document.getElementById("cantidad");
 const descripcion = document.getElementById("descripcion");
 const imagen = document.getElementById("imagen");
 const preview = document.getElementById("preview");
+const facebookLink = document.getElementById("facebookLink");
 
 const contenedor = document.getElementById("contenedorProductos");
 
@@ -65,6 +66,13 @@ const valorInventario = document.getElementById("valorInventario");
 // --- Nuevos elementos: vista de catálogo, ventas y Modo Inventario ---
 const contenedorCatalogo = document.getElementById("contenedorCatalogo");
 const contenedorVentas = document.getElementById("contenedorVentas");
+
+// --- Pestañas dentro de la vista Ventas: Registrar venta / Historial ---
+const contenedorVenderProductos = document.getElementById("contenedorVenderProductos");
+const tabRegistrarVenta = document.getElementById("tabRegistrarVenta");
+const tabHistorialVentas = document.getElementById("tabHistorialVentas");
+const subVistaRegistrar = document.getElementById("subVistaRegistrar");
+const subVistaHistorial = document.getElementById("subVistaHistorial");
 
 const totalVentasMes = document.getElementById("totalVentasMes");
 const montoVentasMes = document.getElementById("montoVentasMes");
@@ -345,6 +353,7 @@ async function guardarProducto(e) {
         cantidad: Number(cantidad.value),
         descripcion: descripcion.value.trim(),
         imagen: imagenBase64,
+        facebookLink: facebookLink.value.trim(),
         fecha: new Date().toLocaleDateString()
     };
 
@@ -452,6 +461,7 @@ function editarProducto(id) {
     precio.value = producto.precio;
     cantidad.value = producto.cantidad;
     descripcion.value = producto.descripcion;
+    facebookLink.value = producto.facebookLink || "";
 
     if (producto.imagen !== "") {
         preview.src = producto.imagen;
@@ -550,6 +560,7 @@ onSnapshot(
         mostrarProductos();
         actualizarDashboard();
         mostrarCatalogo();
+        mostrarVenderProductos();
     },
     (error) => {
         console.error("Error al leer Firestore:", error);
@@ -565,11 +576,12 @@ onSnapshot(
 // ===============================
 // VISTA DE CATÁLOGO (pantalla principal)
 // ===============================
-// Esta es la vista con la que arranca la página: solo se ve el
-// cuadro de "Modelos disponibles" y las motos con foto, nombre,
-// precio y descripción (sin la cantidad exacta en stock), más un
-// botón para registrar la venta. Reutiliza estadoStock/etiquetaStock
-// y SIN_IMAGEN, que ya existen para la vista de inventario.
+// Esta es la vista con la que arranca la página: solo se ve la
+// moto con su foto, nombre y descripción. El precio, el stock
+// exacto y "Registrar venta" se movieron a Ventas > "Registrar
+// venta". Aquí en cambio se muestra si la moto ya tiene una
+// publicación de Facebook enlazada (verde = tiene enlace,
+// rojo = todavía no tiene), con un botón para abrirla.
 // ===============================
 
 function mostrarCatalogo() {
@@ -577,6 +589,61 @@ function mostrarCatalogo() {
 
     if (productos.length === 0) {
         contenedorCatalogo.innerHTML = `
+        <div class="sinProductos">
+            <h2>No hay motos disponibles todavía</h2>
+            <p>Actívalas desde "Modo Inventario" &gt; "Agregar producto".</p>
+        </div>
+        `;
+        return;
+    }
+
+    productos.forEach((producto) => {
+        const tarjeta = document.createElement("div");
+        const tieneFacebook = !!(producto.facebookLink && producto.facebookLink.trim() !== "");
+
+        tarjeta.className = "producto";
+
+        const foto = producto.imagen !== "" ? producto.imagen : SIN_IMAGEN;
+
+        tarjeta.innerHTML = `
+        <div class="foto">
+            <img src="${foto}">
+            <span class="fb-badge ${tieneFacebook ? "" : "inactivo"}">
+                <i class="fa-brands fa-facebook"></i>
+                ${tieneFacebook ? "Publicado" : "Sin publicar"}
+            </span>
+        </div>
+        <div class="info">
+            <h3>${producto.nombre}</h3>
+            ${producto.descripcion ? `<p>${producto.descripcion}</p>` : ""}
+            ${tieneFacebook ? `
+            <div class="botones-catalogo">
+                <a class="ver-publicacion" href="${producto.facebookLink}" target="_blank" rel="noopener noreferrer">
+                    <i class="fa-brands fa-facebook"></i>
+                    Ver publicación
+                </a>
+            </div>
+            ` : ""}
+        </div>
+        `;
+
+        contenedorCatalogo.appendChild(tarjeta);
+    });
+}
+
+// ===============================
+// REGISTRAR VENTA (dentro de la vista Ventas)
+// ===============================
+// Muestra las motos disponibles con precio, estado de stock y el
+// botón "Registrar venta". Es básicamente lo que antes vivía en la
+// pantalla principal, ahora movido a Ventas > "Registrar venta".
+// ===============================
+
+function mostrarVenderProductos() {
+    contenedorVenderProductos.innerHTML = "";
+
+    if (productos.length === 0) {
+        contenedorVenderProductos.innerHTML = `
         <div class="sinProductos">
             <h2>No hay motos disponibles todavía</h2>
             <p>Actívalas desde "Modo Inventario" &gt; "Agregar producto".</p>
@@ -619,7 +686,7 @@ function mostrarCatalogo() {
             };
         }
 
-        contenedorCatalogo.appendChild(tarjeta);
+        contenedorVenderProductos.appendChild(tarjeta);
     });
 }
 
@@ -909,5 +976,31 @@ if (navProductos) {
 if (navVentas) {
     navVentas.onclick = function () {
         cambiarVista("ventas");
+    };
+}
+
+// ===============================
+// SUB-PESTAÑAS DENTRO DE VENTAS: "Registrar venta" / "Historial de ventas"
+// ===============================
+
+function cambiarSubVistaVentas(subvista) {
+    const esHistorial = subvista === "historial";
+
+    subVistaRegistrar.classList.toggle("oculto", esHistorial);
+    subVistaHistorial.classList.toggle("oculto", !esHistorial);
+
+    tabRegistrarVenta.classList.toggle("activo", !esHistorial);
+    tabHistorialVentas.classList.toggle("activo", esHistorial);
+}
+
+if (tabRegistrarVenta) {
+    tabRegistrarVenta.onclick = function () {
+        cambiarSubVistaVentas("registrar");
+    };
+}
+
+if (tabHistorialVentas) {
+    tabHistorialVentas.onclick = function () {
+        cambiarSubVistaVentas("historial");
     };
 }

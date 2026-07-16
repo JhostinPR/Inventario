@@ -882,6 +882,13 @@ RESPONSIVE
         font-size:10px;
     }
 
+    .fb-badge{
+        top:8px;
+        left:8px;
+        padding:3px 9px;
+        font-size:10px;
+    }
+
     .info{
         padding:12px 14px;
     }
@@ -945,6 +952,47 @@ RESPONSIVE
     color:var(--text-muted);
     font-size:13px;
     margin-top:4px;
+}
+
+/*=====================
+PESTAÑAS DE VENTAS (Registrar venta / Historial)
+=====================*/
+
+.tabs-ventas{
+    display:flex;
+    gap:10px;
+    margin-bottom:24px;
+    flex-wrap:wrap;
+}
+
+.tab-venta{
+    display:flex;
+    align-items:center;
+    gap:10px;
+    padding:12px 18px;
+    border:1px solid var(--border);
+    background:var(--card-bg);
+    color:var(--text-muted);
+    border-radius:12px;
+    font-family:'Sora',sans-serif;
+    font-size:14px;
+    font-weight:600;
+    cursor:pointer;
+    transition:.2s;
+}
+
+.tab-venta:hover{
+    color:var(--text);
+}
+
+.tab-venta.activo{
+    background:var(--primary);
+    color:#fff;
+    border-color:var(--primary);
+}
+
+.sub-vista-ventas.oculto{
+    display:none;
 }
 
 /* ---- Vista Catálogo (pantalla principal) ---- */
@@ -1034,6 +1082,57 @@ body.vista-ventas #vistaVentas{
     background:var(--border);
     color:var(--text-muted);
     cursor:not-allowed;
+}
+
+/* ============================================================
+   ESTADO DE PUBLICACIÓN EN FACEBOOK (vista catálogo / Inicio)
+============================================================ */
+
+.fb-badge{
+    position:absolute;
+    top:12px;
+    left:12px;
+    display:flex;
+    align-items:center;
+    gap:6px;
+    padding:5px 12px;
+    border-radius:20px;
+    font-size:12px;
+    font-weight:600;
+    color:#fff;
+    background:#2F9E5B;
+}
+
+.fb-badge.inactivo{
+    background:var(--danger);
+}
+
+.botones-catalogo .ver-publicacion{
+    width:100%;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    gap:10px;
+    border:1px solid var(--border);
+    background:var(--card-bg);
+    color:var(--text);
+    padding:12px 0;
+    border-radius:12px;
+    font-family:'Sora',sans-serif;
+    font-size:14px;
+    font-weight:700;
+    cursor:pointer;
+    transition:.2s;
+    min-height:46px;
+    text-decoration:none;
+}
+
+.botones-catalogo .ver-publicacion i{
+    color:#1877F2;
+}
+
+.botones-catalogo .ver-publicacion:hover{
+    background:var(--bg);
 }
 
 /* ============================================================
